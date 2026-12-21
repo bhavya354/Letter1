@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forever, Her — An Interactive Love Story</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Reenie+Beanie&family=Caveat:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#FDFBF7',
+                        'parchment-dark': '#F4EFEA',
+                        blush: '#F7E7E2',
+                        'blush-deep': '#E8C5BC',
+                        rose: '#C97D76',
+                        'rose-dark': '#8A3B3B',
+                        wine: '#4A1D24',
+                        amberGold: '#C5A059',
+                        midnight: '#0F0E17',
+                        ink: '#2B2A33'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        editorial: ['"Cormorant Garamond"', 'serif'],
+                        cinzel: ['"Cinzel"', 'serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                        reenie: ['"Reenie Beanie"', 'cursive'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Paper Texture & Animations */
+        body {
+            background-color: #FAF7F2;
+            color: #2B2A33;
+            overflow-x: hidden;
+            background-image: radial-gradient(#E8DCD1 0.75px, transparent 0.75px), radial-gradient(#E8DCD1 0.75px, #FAF7F2 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+
+        /* Polaroid styling */
+        .polaroid {
+            background: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: center center;
+        }
+        .polaroid:hover {
+            transform: scale(1.035) rotate(0deg) !important;
+            box-shadow: 0 20px 35px -10px rgba(138, 59, 59, 0.25);
+            z-index: 30;
+        }
+
+        /* Tape effect */
+        .washi-tape {
+            background: rgba(220, 200, 185, 0.55);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            backdrop-filter: blur(1px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D9B5AC;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8A3B3B;
+        }
+
+        /* Flip card 3D */
+        .flip-card {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            transition: transform 0.7s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Wax Seal Pulse */
+        @keyframes subtle-breath {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 4px 6px rgba(138, 59, 59, 0.3)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 8px 15px rgba(138, 59, 59, 0.45)); }
+        }
+        .wax-seal-btn {
+            animation: subtle-breath 3s infinite ease-in-out;
+        }
+
+        /* Cassette Spool Spin Animation */
+        @keyframes spool-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spool-spinning {
+            animation: spool-spin 2.8s linear infinite;
+        }
+
+        /* Gallery fade-in animation */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .gallery-card-enter {
+            animation: fadeUp 0.5s ease forwards;
+        }
+
+        /* Recording pulse */
+        @keyframes rec-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.15); }
+        }
+        .rec-dot {
+            animation: rec-pulse 1s infinite ease-in-out;
+        }
+
+        /* Floating elements background */
+        #petal-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* Custom Range Slider Styling for Cassette Seek & Volume */
+        input[type="range"].cassette-range {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"].cassette-range::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: #44403c;
+        }
+        input[type="range"].cassette-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #C97D76;
+            border: 2px solid #FDFBF7;
+            margin-top: -4.5px;
+            box-shadow: 0 0 8px rgba(201, 125, 118, 0.7);
+        }
+        input[type="range"].cassette-range::-moz-range-track {
+            height: 5px;
+            border-radius: 999px;
+            background: #44403c;
+        }
+        input[type="range"].cassette-range::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #C97D76;
+            border: 2px solid #FDFBF7;
+            box-shadow: 0 0 8px rgba(201, 125, 118, 0.7);
+        }
+
+        /* Toast transition */
+        .toast-enter {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast-leave {
+            transform: translateY(16px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Entry Gate Shake Animation */
+        @keyframes gate-shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-gate-shake {
+            animation: gate-shake 0.45s ease-in-out;
+        }
+
+        /* Wax Seal Break / Dissolve */
+        @keyframes seal-crack {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; filter: blur(0px); }
+            40% { transform: scale(1.18) rotate(-8deg); opacity: 0.9; }
+            100% { transform: scale(1.45) rotate(12deg); opacity: 0; filter: blur(6px); }
+        }
+        .wax-seal-breaking {
+            animation: seal-crack 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+        }
+
+        /* Love Note Jar Float & Pop */
+        @keyframes jar-wiggle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-5deg) scale(1.04); }
+            50% { transform: rotate(5deg) scale(1.06); }
+            75% { transform: rotate(-3deg) scale(1.02); }
+        }
+        .jar-wiggle {
+            animation: jar-wiggle 0.5s ease-in-out;
+        }
+        @keyframes note-pop {
+            0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .note-pop-in {
+            animation: note-pop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes float-heart-up {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            100% { opacity: 0; transform: translateY(-70px) scale(1.4); }
+        }
+        .floating-mini-heart {
+            position: absolute;
+            pointer-events: none;
+            animation: float-heart-up 1.1s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="selection:bg-rose-200 selection:text-wine font-sans antialiased">
+
+    <!-- ==================== FULLSCREEN ENTRY "LOVE PASSWORD" GATE ==================== -->
+    <div id="entry-gate-overlay" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#FAF7F2]/95 backdrop-blur-xl transition-all duration-700">
+        <!-- Ambient soft glow -->
+        <div class="absolute w-[520px] h-[520px] rounded-full bg-rose/15 blur-[120px] pointer-events-none"></div>
+        <div class="relative z-10 max-w-md w-full bg-white/80 backdrop-blur-md rounded-3xl border border-blush-deep/80 p-8 sm:p-10 shadow-2xl text-center space-y-6" id="entry-gate-card">
+            <!-- Wax Seal Initials Badge -->
+            <div class="w-20 h-20 rounded-full bg-rose-dark wax-seal-btn flex items-center justify-center text-white border-4 border-wine/30 shadow-xl mx-auto">
+                <span class="font-cinzel text-xl font-bold tracking-tighter" id="gate-initials">M+A</span>
+            </div>
+
+            <div class="space-y-2">
+                <span class="text-[10px] uppercase tracking-[0.28em] text-rose-dark font-semibold block">Private Keepsake</span>
+                <h1 class="font-cinzel text-2xl sm:text-3xl text-wine font-semibold">For My Favorite Person</h1>
+                <p class="font-editorial text-lg italic text-ink/75">
+                    Enter our secret love password to unlock this story made just for you.
+                </p>
+            </div>
+
+            <form onsubmit="submitEntryPassword(event)" class="space-y-4">
+                <div class="space-y-2">
+                    <input
+                        type="password"
+                        id="entry-password-input"
+                        placeholder="ENTER LOVE PASSWORD..."
+                        autocomplete="off"
+                        class="w-full text-center px-4 py-3 rounded-xl border border-blush-deep bg-parchment focus:outline-none focus:ring-2 focus:ring-rose-dark text-xs uppercase tracking-widest font-mono text-wine placeholder:text-ink/35"
+                    >
+                    <p id="entry-gate-error" class="hidden text-xs text-rose-dark font-editorial italic">
+                        Not quite that word, my love — try the hint below ♡
+                    </p>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-dark to-wine text-white text-xs uppercase tracking-[0.2em] font-semibold shadow-lg hover:opacity-95 active:scale-[0.98] transition-all">
+                    Enter Our Story ✦
+                </button>
+            </form>
+
+            <!-- Cute Hint Toggle -->
+            <div class="pt-1 space-y-2">
+                <button type="button" onclick="toggleGateHint()" class="text-[11px] uppercase tracking-widest text-rose-dark/80 hover:text-wine underline underline-offset-4 transition-colors">
+                    Need a little hint?
+                </button>
+                <p id="entry-gate-hint" class="hidden text-sm font-hand text-lg text-wine bg-blush/50 border border-blush-deep/60 rounded-xl px-4 py-2">
+                    A single word that means forever &amp; beyond… (Default: ALWAYS)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Petal / Star Particle Canvas -->
+    <canvas id="petal-canvas"></canvas>
+
+    <!-- Hidden Audio Element for Custom Uploaded / Recorded Voice Note -->
+    <audio id="voice-audio-player" preload="metadata"></audio>
+
+    <!-- Global Toast Notification -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Navigation & Ambient Sound Bar -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-[#FAF7F2]/85 backdrop-blur-md border-b border-[#E9DFD5] transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#prologue" class="font-cinzel text-lg sm:text-xl tracking-widest text-wine font-semibold flex items-center gap-2 shrink-0">
+                <span>FOREVER, <span id="nav-her-name" class="italic font-editorial font-bold">HER</span></span>
+                <span class="text-rose text-sm">✦</span>
+            </a>
+
+            <!-- Quick Chapter Links -->
+            <nav class="hidden lg:flex items-center gap-5 text-[11px] uppercase tracking-widest text-ink/70 font-medium">
+                <a href="#prologue" class="hover:text-rose-dark transition-colors">Prologue</a>
+                <a href="#scrapbook" class="hover:text-rose-dark transition-colors">The Scrapbook</a>
+                <a href="#gallery" class="hover:text-rose-dark transition-colors">Our Gallery</a>
+                <a href="#reminders" class="hover:text-rose-dark transition-colors">Love Jar</a>
+                <a href="#constellation" class="hover:text-rose-dark transition-colors">Constellation</a>
+                <a href="#soundtrack" class="hover:text-rose-dark transition-colors">Soundtrack</a>
+                <a href="#vault" class="hover:text-rose-dark transition-colors">Secret Vault</a>
+                <a href="#finale" class="hover:text-rose-dark transition-colors">Eternity</a>
+            </nav>
+
+            <!-- Audio & Customizer Triggers -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Lock Page Button to replay entrance -->
+                <button onclick="lockEntryGate()" class="px-2.5 py-1.5 rounded-full border border-blush-deep text-ink/70 hover:text-wine hover:bg-white transition-all text-xs flex items-center gap-1 shadow-sm" title="Lock Page & Replay Entrance">
+                    <span>🔒</span>
+                    <span class="hidden xl:inline font-sans">Lock</span>
+                </button>
+
+                <!-- Quick Jump to Voice Upload -->
+                <a href="#soundtrack" class="hidden sm:inline-flex px-3 py-1.5 rounded-full border border-amberGold/50 text-wine bg-amber-50/70 hover:bg-amber-100/80 transition-all text-xs items-center gap-1 shadow-sm" title="Upload or Record Voice Note">
+                    <span>🎙</span>
+                    <span class="hidden md:inline font-sans">Voice</span>
+                </a>
+
+                <!-- Music Synthesizer Toggle -->
+                <button id="soundToggle" onclick="toggleGlobalPlayPause()" class="px-3 py-1.5 rounded-full border border-rose-300 text-rose-dark bg-white/70 hover:bg-rose-50 transition-all text-xs flex items-center gap-1.5 shadow-sm" title="Toggle Audio Playback">
+                    <span id="soundIcon" class="inline-block">♫</span>
+                    <span id="soundLabel" class="hidden sm:inline font-sans">Music: Off</span>
+                </button>
+                
+                <!-- Personalize Story Button -->
+                <button onclick="openCustomizerModal()" class="px-3.5 py-1.5 rounded-full bg-rose-dark text-white hover:bg-wine transition-all text-xs flex items-center gap-1.5 shadow-sm font-medium tracking-wide">
+                    <span>✎</span>
+                    <span class="hidden sm:inline">Personalize</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10 pt-16">
+
+        <!-- ==================== SCENE 1: THE PROLOGUE ==================== -->
+        <section id="prologue" class="min-h-screen relative flex flex-col justify-center items-center text-center px-4 py-20 overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-rose-50/50 via-transparent to-parchment pointer-events-none"></div>
+            
+            <div class="relative z-10 max-w-3xl mx-auto space-y-6">
+                <!-- Tagline Badge -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-rose-200 shadow-sm text-xs text-rose-dark uppercase tracking-widest font-medium">
+                    <span class="w-2 h-2 rounded-full bg-rose animate-ping"></span>
+                    A Living Digital Keepsake
+                </div>
+
+                <!-- Main Headline -->
+                <h1 class="font-cinzel text-4xl sm:text-6xl md:text-7xl font-semibold text-wine tracking-tight leading-tight">
+                    Every Heartbeat, <br>
+                    <span class="font-editorial italic font-normal text-rose-dark block mt-2 text-5xl sm:text-7xl md:text-8xl">Forever, <span id="hero-her-name" class="border-b-2 border-rose/30">Maya</span></span>
+                </h1>
+
+                <!-- Romantic Quote Subtitle -->
+                <p id="hero-subtitle" class="font-editorial text-xl sm:text-2xl text-ink/80 max-w-2xl mx-auto font-light italic leading-relaxed">
+                    “In all the world, there is no heart for me like yours. In all the world, there is no love for you like mine.”
+                </p>
+
+                <!-- Live Days Together Counter -->
+                <div class="pt-6 pb-2">
+                    <div class="inline-block bg-white/85 backdrop-blur-md rounded-2xl p-6 sm:p-8 border border-blush-deep/60 shadow-xl shadow-rose-900/5 max-w-xl mx-auto w-full">
+                        <span class="text-xs uppercase tracking-widest text-ink/60 font-semibold block mb-3">Time Entwined in Love</span>
+                        <div class="grid grid-cols-4 gap-2 sm:gap-6 text-center" id="counter-grid">
+                            <div class="p-2 sm:p-3 rounded-xl bg-parchment-dark/60">
+                                <span id="daysCount" class="font-serif text-2xl sm:text-4xl text-wine font-bold block">0</span>
+                                <span class="text-[10px] sm:text-xs uppercase tracking-wider text-ink/60">Days</span>
+                            </div>
+                            <div class="p-2 sm:p-3 rounded-xl bg-parchment-dark/60">
+                                <span id="hoursCount" class="font-serif text-2xl sm:text-4xl text-wine font-bold block">0</span>
+                                <span class="text-[10px] sm:text-xs uppercase tracking-wider text-ink/60">Hours</span>
+                            </div>
+                            <div class="p-2 sm:p-3 rounded-xl bg-parchment-dark/60">
+                                <span id="minsCount" class="font-serif text-2xl sm:text-4xl text-wine font-bold block">0</span>
+                                <span class="text-[10px] sm:text-xs uppercase tracking-wider text-ink/60">Mins</span>
+                            </div>
+                            <div class="p-2 sm:p-3 rounded-xl bg-parchment-dark/60">
+                                <span id="secsCount" class="font-serif text-2xl sm:text-4xl text-wine font-bold block">0</span>
+                                <span class="text-[10px] sm:text-xs uppercase tracking-wider text-ink/60">Secs</span>
+                            </div>
+                        </div>
+                        <p class="text-xs font-hand text-rose-dark text-center mt-3 text-lg" id="anniversary-label">Since our first spark on October 14, 2021</p>
+                    </div>
+                </div>
+
+                <!-- Call to Scroll / Quick Action Cues -->
+                <div class="pt-6 flex flex-col items-center gap-4">
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <a href="#gallery" class="px-4 py-2 rounded-full bg-white/80 hover:bg-white border border-blush-deep text-wine text-xs uppercase tracking-widest font-medium shadow-sm transition-all">
+                            📸 Add a Photo
+                        </a>
+                        <a href="#soundtrack" class="px-4 py-2 rounded-full bg-white/80 hover:bg-white border border-blush-deep text-wine text-xs uppercase tracking-widest font-medium shadow-sm transition-all">
+                            🎙 Upload Voice
+                        </a>
+                    </div>
+                    <a href="#scrapbook" class="group inline-flex items-center gap-2 text-xs uppercase tracking-widest text-wine/80 hover:text-wine font-medium transition-colors pt-2">
+                        <span>Begin The Journey</span>
+                        <svg class="w-4 h-4 transform group-hover:translate-y-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCENE 2: THE SCRAPBOOK ARCHIVES ==================== -->
+        <section id="scrapbook" class="py-24 px-4 sm:px-6 max-w-6xl mx-auto relative">
+            
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-xs uppercase tracking-widest text-rose-dark font-semibold">Memories Preserved in Amber</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl text-wine mt-2 mb-4 font-semibold">The Scrapbook of Us</h2>
+                <div class="w-16 h-0.5 bg-rose mx-auto mb-4"></div>
+                <p class="font-editorial text-lg text-ink/75 italic">
+                    Tap any photograph to uncover the secret note folded behind it.
+                </p>
+            </div>
+
+            <!-- Scrapbook Grid with Polaroids -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+
+                <!-- Polaroid 1 -->
+                <div class="flip-card cursor-pointer group" onclick="toggleFlip(this)">
+                    <div class="flip-card-inner relative w-full h-[410px]">
+                        <!-- FRONT -->
+                        <div class="flip-card-front absolute inset-0 polaroid p-4 pb-6 flex flex-col rotate-[-2deg]">
+                            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-7 washi-tape rotate-1 rounded-sm"></div>
+                            <div class="w-full h-72 overflow-hidden bg-parchment-dark rounded-sm mb-4 relative">
+                                <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=700&q=80" alt="First Date" onerror="this.src='https://placehold.co/700x700/F7E7E2/8A3B3B?text=Our+First+Date'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                <span class="absolute top-2 right-2 px-2 py-0.5 bg-black/40 backdrop-blur-sm text-white text-[10px] uppercase font-sans tracking-widest rounded">Chapter I</span>
+                            </div>
+                            <div class="text-center mt-auto">
+                                <h3 id="photo-title-1" class="font-hand text-2xl text-wine font-bold">The Coffee That Started It All</h3>
+                                <p class="text-[11px] font-sans uppercase tracking-wider text-ink/50 mt-1">October 14 • Corner Bakery</p>
+                            </div>
+                        </div>
+                        <!-- BACK -->
+                        <div class="flip-card-back absolute inset-0 bg-[#FFFDF9] rounded-sm p-6 border border-stone-200 shadow-xl flex flex-col justify-between rotate-[-2deg]">
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center border-b border-blush pb-2">
+                                    <span class="font-cinzel text-xs text-rose-dark font-semibold">Field Notes • Chapter 1</span>
+                                    <span class="text-xs text-ink/40">10:15 AM</span>
+                                </div>
+                                <p id="photo-note-1" class="font-hand text-xl text-ink/85 leading-relaxed pt-2">
+                                    “You accidentally spilled cinnamon on the counter and laughed so hard your eyes crinkled. Right then, I silently knew that my routine afternoons were over for good.”
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-reenie text-2xl text-rose-dark">forever your fan ♡</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 2 -->
+                <div class="flip-card cursor-pointer group" onclick="toggleFlip(this)">
+                    <div class="flip-card-inner relative w-full h-[410px]">
+                        <!-- FRONT -->
+                        <div class="flip-card-front absolute inset-0 polaroid p-4 pb-6 flex flex-col rotate-[3deg]">
+                            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-7 washi-tape -rotate-2 rounded-sm"></div>
+                            <div class="w-full h-72 overflow-hidden bg-parchment-dark rounded-sm mb-4 relative">
+                                <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=80" alt="Sunset Drive" onerror="this.src='https://placehold.co/700x700/F7E7E2/8A3B3B?text=Sunset+Drive'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                <span class="absolute top-2 right-2 px-2 py-0.5 bg-black/40 backdrop-blur-sm text-white text-[10px] uppercase font-sans tracking-widest rounded">Chapter II</span>
+                            </div>
+                            <div class="text-center mt-auto">
+                                <h3 id="photo-title-2" class="font-hand text-2xl text-wine font-bold">Midnight Coastal Drive</h3>
+                                <p class="text-[11px] font-sans uppercase tracking-wider text-ink/50 mt-1">July 22 • Highway 1</p>
+                            </div>
+                        </div>
+                        <!-- BACK -->
+                        <div class="flip-card-back absolute inset-0 bg-[#FFFDF9] rounded-sm p-6 border border-stone-200 shadow-xl flex flex-col justify-between rotate-[3deg]">
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center border-b border-blush pb-2">
+                                    <span class="font-cinzel text-xs text-rose-dark font-semibold">Field Notes • Chapter 2</span>
+                                    <span class="text-xs text-ink/40">01:40 AM</span>
+                                </div>
+                                <p id="photo-note-2" class="font-hand text-xl text-ink/85 leading-relaxed pt-2">
+                                    “Windows fully rolled down, chilled salt breeze in your hair, screaming the lyrics to indie rock songs like nobody else existed in this universe. You looked celestial.”
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-reenie text-2xl text-rose-dark">my favorite navigator</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Polaroid 3 -->
+                <div class="flip-card cursor-pointer group" onclick="toggleFlip(this)">
+                    <div class="flip-card-inner relative w-full h-[410px]">
+                        <!-- FRONT -->
+                        <div class="flip-card-front absolute inset-0 polaroid p-4 pb-6 flex flex-col rotate-[-1deg]">
+                            <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-28 h-7 washi-tape rotate-1 rounded-sm"></div>
+                            <div class="w-full h-72 overflow-hidden bg-parchment-dark rounded-sm mb-4 relative">
+                                <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=700&q=80" alt="Star Watching" onerror="this.src='https://placehold.co/700x700/F7E7E2/8A3B3B?text=Rainstorm+Fort'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                <span class="absolute top-2 right-2 px-2 py-0.5 bg-black/40 backdrop-blur-sm text-white text-[10px] uppercase font-sans tracking-widest rounded">Chapter III</span>
+                            </div>
+                            <div class="text-center mt-auto">
+                                <h3 id="photo-title-3" class="font-hand text-2xl text-wine font-bold">Rainstorm Blanket Fort</h3>
+                                <p class="text-[11px] font-sans uppercase tracking-wider text-ink/50 mt-1">November 03 • Living Room</p>
+                            </div>
+                        </div>
+                        <!-- BACK -->
+                        <div class="flip-card-back absolute inset-0 bg-[#FFFDF9] rounded-sm p-6 border border-stone-200 shadow-xl flex flex-col justify-between rotate-[-1deg]">
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center border-b border-blush pb-2">
+                                    <span class="font-cinzel text-xs text-rose-dark font-semibold">Field Notes • Chapter 3</span>
+                                    <span class="text-xs text-ink/40">Rainy Sunday</span>
+                                </div>
+                                <p id="photo-note-3" class="font-hand text-xl text-ink/85 leading-relaxed pt-2">
+                                    “The storm knocked the power out for six hours. We lit four vanilla candles, ate cold Thai leftovers, and talked about what our lives would look like when we’re eighty.”
+                                </p>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-reenie text-2xl text-rose-dark">shelter from every storm</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Scrapbook Interactive Little Souvenirs -->
+            <div class="mt-16 bg-white/70 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-blush-deep/40 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-rose-dark text-xl font-serif shrink-0">
+                        ❦
+                    </div>
+                    <div>
+                        <h4 class="font-cinzel text-sm sm:text-base font-semibold text-wine">Ticket Stubs & Little Relics</h4>
+                        <p class="text-xs text-ink/70">Over 32 museum passes, 14 train rides, and 1 handwritten diner napkin retained forever.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <span class="px-3 py-1 bg-parchment-dark border border-blush rounded-full font-hand text-sm text-wine">📍 The Secret Bench, Botanical Garden</span>
+                    <span class="px-3 py-1 bg-parchment-dark border border-blush rounded-full font-hand text-sm text-wine">🍕 2 A.M. Truffle Pizza</span>
+                    <span class="px-3 py-1 bg-parchment-dark border border-blush rounded-full font-hand text-sm text-wine">✈ Flight 412 to Paris</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCENE 2.5: DEDICATED "OUR GALLERY" SECTION ==================== -->
+        <section id="gallery" class="py-24 px-4 sm:px-6 max-w-6xl mx-auto relative">
+            <!-- Section Header -->
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-xs uppercase tracking-widest text-rose-dark font-semibold">Captured Moments Together</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl text-wine mt-2 mb-4 font-semibold">Our Gallery</h2>
+                <div class="w-16 h-0.5 bg-rose mx-auto mb-4"></div>
+                <p class="font-editorial text-lg text-ink/75 italic">
+                    A dedicated wall for all our favorite snapshots. Upload your own photos below and click any frame to open the fullscreen keepsake view.
+                </p>
+            </div>
+
+            <!-- Add Our Photos Upload Panel -->
+            <div class="bg-white/80 backdrop-blur-md rounded-2xl p-6 sm:p-8 border border-blush-deep/60 shadow-lg mb-14 max-w-4xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+                    <!-- Caption input -->
+                    <div class="md:col-span-5">
+                        <label for="gallery-caption-input" class="block text-[11px] uppercase tracking-widest text-ink/70 font-semibold mb-1.5">Caption (Optional)</label>
+                        <input id="gallery-caption-input" type="text" placeholder="e.g. Sunset laugh on the rooftop..." class="w-full px-3.5 py-2.5 rounded-xl border border-blush-deep bg-parchment focus:outline-none focus:ring-2 focus:ring-rose-dark text-sm font-hand text-lg text-wine placeholder:font-sans placeholder:text-xs placeholder:text-ink/40">
+                    </div>
+
+                    <!-- Date input -->
+                    <div class="md:col-span-3">
+                        <label for="gallery-date-input" class="block text-[11px] uppercase tracking-widest text-ink/70 font-semibold mb-1.5">Date (Optional)</label>
+                        <input id="gallery-date-input" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-blush-deep bg-parchment focus:outline-none focus:ring-2 focus:ring-rose-dark text-xs text-ink">
+                    </div>
+
+                    <!-- Upload Button -->
+                    <div class="md:col-span-4">
+                        <input id="gallery-file-input" type="file" accept="image/*" multiple class="hidden" onchange="handleGalleryUpload(event)">
+                        <button type="button" onclick="document.getElementById('gallery-file-input').click()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-rose-dark to-wine text-white text-xs uppercase tracking-widest font-semibold hover:opacity-95 active:scale-[0.98] transition-all shadow-md flex items-center justify-center gap-2">
+                            <span>＋</span>
+                            <span>Add Our Photos</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-ink/55">
+                    <span>Supports multiple photos at once (JPG, PNG, WEBP). Photos are compressed gently & saved locally in your browser.</span>
+                    <span id="gallery-count-badge" class="font-medium text-rose-dark bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-full">4 Memories</span>
+                </div>
+            </div>
+
+            <!-- Responsive Polaroid / Masonry-style Gallery Grid -->
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 sm:gap-8">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+
+        <!-- ==================== SCENE 3: MINI-GAME (STARS OF US) ==================== -->
+        <section id="constellation" class="py-24 bg-gradient-to-b from-parchment via-[#201825] to-[#120F18] text-white relative px-4 overflow-hidden">
+            <div class="max-w-4xl mx-auto relative z-10">
+                <div class="text-center max-w-xl mx-auto mb-10">
+                    <span class="text-xs uppercase tracking-widest text-amberGold font-semibold">Interactive Interlude</span>
+                    <h2 class="font-cinzel text-3xl sm:text-5xl text-blush mt-2 mb-3 font-semibold">Catch Our Starlight</h2>
+                    <p class="font-editorial text-blush/80 text-lg italic">
+                        Catch the 5 glowing memories descending from the sky to illuminate our constellation and uncover a hidden key.
+                    </p>
+                </div>
+
+                <!-- Game Container -->
+                <div class="relative bg-black/40 backdrop-blur-md rounded-2xl border border-blush/20 p-4 sm:p-6 shadow-2xl overflow-hidden min-h-[420px] flex flex-col justify-between" id="game-arena">
+                    <!-- Top Game Stats -->
+                    <div class="flex justify-between items-center text-xs tracking-wider uppercase text-amberGold border-b border-white/10 pb-3">
+                        <span id="game-status">Memories Caught: <strong id="star-score" class="text-white text-base">0</strong> / 5</span>
+                        <button onclick="resetGame()" class="text-[11px] underline hover:text-white transition-colors">Restart Game</button>
+                    </div>
+
+                    <!-- Canvas Interactive Catch Area -->
+                    <div id="star-canvas-container" class="relative w-full h-[300px] cursor-crosshair overflow-hidden rounded-lg">
+                        <div id="game-instructions" class="absolute inset-0 flex items-center justify-center text-center p-4 pointer-events-none">
+                            <span class="text-blush/60 text-sm font-editorial italic animate-pulse">Click the floating lanterns as they glide across the sky...</span>
+                        </div>
+                    </div>
+
+                    <!-- Unlocked Vault Message (Hidden initially) -->
+                    <div id="game-reward" class="hidden absolute inset-0 bg-[#16121C]/95 backdrop-blur-md rounded-2xl p-6 flex flex-col items-center justify-center text-center space-y-4">
+                        <span class="text-4xl animate-bounce">🗝️</span>
+                        <h3 class="font-cinzel text-2xl sm:text-3xl text-amberGold font-semibold">Constellation Aligned!</h3>
+                        <p class="font-editorial text-blush/90 text-lg italic max-w-md">
+                            “You found each spark: Laughter, Resilience, Vulnerability, Trust, and Boundless Love.”
+                        </p>
+                        <p class="text-xs text-blush/60 tracking-wider uppercase font-sans">
+                            Secret Passcode Revealed: <strong id="revealed-passcode" class="text-white bg-wine px-2 py-1 rounded tracking-widest ml-1 font-mono text-sm">ALWAYS</strong>
+                        </p>
+                        <a href="#vault" onclick="autoFillKey()" class="px-5 py-2.5 bg-amberGold text-midnight font-medium text-xs tracking-widest uppercase rounded-full hover:bg-yellow-400 transition-colors shadow-lg">
+                            Go To Secret Vault →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCENE 4: RETRO CASSETTE SOUNDTRACK & VOICE UPLOAD ==================== -->
+        <section id="soundtrack" class="py-24 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs uppercase tracking-widest text-rose-dark font-semibold">Our Frequencies & My Voice</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl text-wine mt-2 mb-3 font-semibold">The Mixtape of Us</h2>
+                <div class="w-16 h-0.5 bg-rose mx-auto mb-4"></div>
+                <p class="font-editorial text-lg text-ink/75 italic">
+                    Upload your own voice message or record live right into the cassette tape, or press play for gentle ambient piano melodies.
+                </p>
+            </div>
+
+            <div class="bg-gradient-to-br from-stone-900 to-stone-800 text-stone-100 rounded-3xl p-6 sm:p-10 shadow-2xl border border-stone-700/80 relative overflow-hidden">
+                <!-- Subtle decorative glow -->
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-rose/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-amberGold/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <!-- Voice Upload & Live Recorder Controls -->
+                <div class="relative z-10 max-w-xl mx-auto mb-8 bg-stone-950/70 border border-stone-700/70 rounded-2xl p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                        <!-- Upload MP3/WAV/M4A -->
+                        <input id="voice-file-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm" class="hidden" onchange="handleVoiceUpload(event)">
+                        <button type="button" onclick="document.getElementById('voice-file-input').click()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-rose to-rose-dark hover:from-rose-dark hover:to-wine text-white text-xs uppercase tracking-widest font-semibold shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <span>🎧</span>
+                            <span>Upload My Voice (MP3/WAV/M4A)</span>
+                        </button>
+
+                        <!-- Live Record Button -->
+                        <button type="button" id="record-voice-btn" onclick="toggleVoiceRecording()" class="sm:w-auto py-3 px-5 rounded-xl bg-stone-800 hover:bg-stone-700 border border-amberGold/50 text-amberGold text-xs uppercase tracking-widest font-semibold shadow-md transition-all flex items-center justify-center gap-2 active:scale-[0.98]">
+                            <span id="record-indicator" class="w-2.5 h-2.5 rounded-full bg-rose inline-block"></span>
+                            <span id="record-btn-label">Record Live Voice</span>
+                        </button>
+                    </div>
+
+                    <!-- Recording Status & Helper Note -->
+                    <div id="voice-status-bar" class="mt-3 text-center text-[11px] text-stone-400 font-sans">
+                        Tip: Once uploaded or recorded, your voice plays as <strong class="text-blush">Track 00</strong> right inside this tape deck.
+                    </div>
+                    <p class="mt-1.5 text-center text-[10px] text-stone-500 italic">
+                        Note: Uploaded voice notes play during this session. If sharing this HTML file with her, keep your audio file alongside it or record fresh inside the player.
+                    </p>
+                </div>
+
+                <!-- Retro Cassette Tape Graphic -->
+                <div class="relative z-10 max-w-md mx-auto bg-stone-950 border-4 border-stone-700 rounded-2xl p-4 sm:p-6 shadow-inner">
+                    <!-- Tape Header -->
+                    <div class="flex justify-between items-center text-[10px] sm:text-[11px] font-mono text-stone-400 border-b border-stone-800 pb-2 mb-4">
+                        <span>SIDE A • HIGH BIAS</span>
+                        <span class="text-rose font-semibold tracking-wider">FOREVER HER • VOL. 1</span>
+                        <span>STEREO</span>
+                    </div>
+
+                    <!-- Label Sticker -->
+                    <div class="bg-parchment text-ink p-3 rounded-lg shadow-sm mb-4 border border-blush relative">
+                        <div class="flex justify-between items-center gap-2">
+                            <span class="font-hand text-xl font-bold text-wine truncate" id="tape-label">For <span id="tape-her-name">Maya</span> — Songs That Feel Like You</span>
+                            <button type="button" onclick="rewindTrack()" class="text-[10px] font-sans uppercase font-bold text-rose-dark bg-rose-100 hover:bg-rose-200 px-2 py-0.5 rounded shrink-0 transition-colors">Rewind ↺</button>
+                        </div>
+                    </div>
+
+                    <!-- Cassette Window with Spinning Reels -->
+                    <div class="bg-stone-900 rounded-xl p-3 border border-stone-800 flex items-center justify-between px-4 sm:px-8 relative">
+                        <!-- Left Spool -->
+                        <div id="spool-left" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-stone-600 flex items-center justify-center relative shrink-0">
+                            <div class="w-4 h-4 rounded-full bg-stone-400"></div>
+                            <div class="absolute w-10 sm:w-12 h-1 bg-stone-700"></div>
+                            <div class="absolute h-10 sm:h-12 w-1 bg-stone-700"></div>
+                        </div>
+
+                        <!-- Tape Ribbon Window -->
+                        <div class="h-8 flex-1 mx-3 sm:mx-4 bg-stone-950 border border-stone-800 rounded flex items-center justify-center overflow-hidden px-2">
+                            <span id="now-playing-ticker" class="text-[10px] sm:text-[11px] font-mono text-rose whitespace-nowrap truncate">Ready to Play</span>
+                        </div>
+
+                        <!-- Right Spool -->
+                        <div id="spool-right" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-4 border-stone-600 flex items-center justify-center relative shrink-0">
+                            <div class="w-4 h-4 rounded-full bg-stone-400"></div>
+                            <div class="absolute w-10 sm:w-12 h-1 bg-stone-700"></div>
+                            <div class="absolute h-10 sm:h-12 w-1 bg-stone-700"></div>
+                        </div>
+                    </div>
+
+                    <!-- Seek Bar & Time Display (Active for Track 00 Voice Note) -->
+                    <div id="voice-progress-wrapper" class="mt-5 space-y-1.5 opacity-60 transition-opacity">
+                        <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.1" class="cassette-range w-full" oninput="seekVoiceAudio(this.value)" disabled>
+                        <div class="flex justify-between text-[10px] font-mono text-stone-400">
+                            <span id="current-time">0:00</span>
+                            <span id="track-mode-badge" class="text-amberGold/80 uppercase tracking-wider">Ambient Synth</span>
+                            <span id="total-time">0:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Hardware Buttons & Volume -->
+                    <div class="flex flex-wrap justify-between items-center gap-4 mt-5">
+                        <div class="flex items-center gap-3 mx-auto sm:mx-0">
+                            <button onclick="prevSong()" title="Previous Track" class="w-10 h-10 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs flex items-center justify-center border border-stone-700 active:scale-95 transition-all">⏮</button>
+                            <button onclick="toggleGlobalPlayPause()" id="mainPlayBtn" title="Play / Pause" class="w-14 h-14 rounded-full bg-rose-dark hover:bg-wine text-white text-lg flex items-center justify-center shadow-lg active:scale-95 transition-all">▶</button>
+                            <button onclick="nextSong()" title="Next Track" class="w-10 h-10 rounded-full bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs flex items-center justify-center border border-stone-700 active:scale-95 transition-all">⏭</button>
+                        </div>
+
+                        <!-- Volume Slider -->
+                        <div class="flex items-center gap-2 mx-auto sm:mx-0">
+                            <span class="text-xs text-stone-400" title="Volume">🔊</span>
+                            <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.85" class="cassette-range w-24" oninput="setAudioVolume(this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playlist Table -->
+                <div class="relative z-10 mt-8 max-w-xl mx-auto space-y-2 text-xs font-sans">
+                    <!-- Track 00: Voice Note -->
+                    <div id="track-row-00" onclick="selectSong(-1)" class="playlist-row flex items-center justify-between p-3 rounded-lg bg-rose-950/40 hover:bg-rose-900/40 cursor-pointer border border-rose/40 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="text-amberGold font-mono font-bold shrink-0">00</span>
+                            <div class="min-w-0">
+                                <p class="font-semibold text-blush truncate">A Voice Note For You <span class="text-[10px] font-normal text-amberGold ml-1">(Personal)</span></p>
+                                <p id="voice-track-subtitle" class="text-[10px] text-stone-400 truncate">No voice note loaded yet — upload or record above</p>
+                            </div>
+                        </div>
+                        <span id="voice-track-duration" class="text-amberGold font-mono shrink-0 ml-2">--:--</span>
+                    </div>
+
+                    <!-- Track 01 -->
+                    <div id="track-row-0" onclick="selectSong(0)" class="playlist-row flex items-center justify-between p-3 rounded-lg bg-stone-950/60 hover:bg-stone-800/80 cursor-pointer border border-stone-800 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="text-rose font-mono">01</span>
+                            <div>
+                                <p class="font-medium text-stone-200">Golden Hour Reverie</p>
+                                <p class="text-[10px] text-stone-400">Ambient Pentatonic Chimes</p>
+                            </div>
+                        </div>
+                        <span class="text-stone-400 font-mono">∞</span>
+                    </div>
+
+                    <!-- Track 02 -->
+                    <div id="track-row-1" onclick="selectSong(1)" class="playlist-row flex items-center justify-between p-3 rounded-lg bg-stone-950/60 hover:bg-stone-800/80 cursor-pointer border border-stone-800 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="text-rose font-mono">02</span>
+                            <div>
+                                <p class="font-medium text-stone-200">Midnight on the Promenade</p>
+                                <p class="text-[10px] text-stone-400">Soft Lofi Harmonic Waves</p>
+                            </div>
+                        </div>
+                        <span class="text-stone-400 font-mono">∞</span>
+                    </div>
+
+                    <!-- Track 03 -->
+                    <div id="track-row-2" onclick="selectSong(2)" class="playlist-row flex items-center justify-between p-3 rounded-lg bg-stone-950/60 hover:bg-stone-800/80 cursor-pointer border border-stone-800 transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="text-rose font-mono">03</span>
+                            <div>
+                                <p class="font-medium text-stone-200">To All Your Tomorrows</p>
+                                <p class="text-[10px] text-stone-400">Cinematic Gentle Piano</p>
+                            </div>
+                        </div>
+                        <span class="text-stone-400 font-mono">∞</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCENE 5: THE WAX SEALED VAULT ==================== -->
+        <section id="vault" class="py-24 px-4 sm:px-6 max-w-4xl mx-auto">
+            <div class="text-center max-w-xl mx-auto mb-12">
+                <span class="text-xs uppercase tracking-widest text-rose-dark font-semibold">For Your Eyes Only</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl text-wine mt-2 mb-3 font-semibold">The Wax-Sealed Letter</h2>
+                <div class="w-16 h-0.5 bg-rose mx-auto mb-4"></div>
+                <p class="font-editorial text-lg text-ink/75 italic">
+                    Simply tap the glowing wax seal to break it open and unfold the letter waiting inside.
+                </p>
+            </div>
+
+            <!-- Envelope Container -->
+            <div class="bg-[#F8F3EC] rounded-2xl p-6 sm:p-12 border-2 border-[#E3D4C4] shadow-2xl relative max-w-2xl mx-auto">
+                
+                <!-- Sealed State View (No Password — Pure Tap-to-Break Wax Seal) -->
+                <div id="vault-locked-view" class="text-center py-10 space-y-5">
+                    <button type="button" id="wax-seal-trigger" onclick="breakWaxSeal()" class="relative inline-block cursor-pointer focus:outline-none group" aria-label="Break wax seal">
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-rose-dark wax-seal-btn flex items-center justify-center text-white border-4 border-wine/40 shadow-xl mx-auto group-hover:scale-105 transition-transform">
+                            <span class="font-cinzel text-2xl sm:text-3xl font-bold tracking-tighter" id="wax-initials">M+A</span>
+                        </div>
+                        <span class="block mt-4 text-xs uppercase tracking-[0.22em] text-rose-dark font-sans font-semibold">Tap the wax seal to open ♡</span>
+                    </button>
+                    <p class="font-editorial italic text-ink/60 text-sm">No passcode needed — this letter is already yours.</p>
+                </div>
+
+                <!-- Unlocked Letter State (Hidden Initially) -->
+                <div id="vault-unlocked-view" class="hidden transition-all duration-1000 ease-out space-y-6">
+                    <div class="border-b border-blush pb-4 flex justify-between items-center">
+                        <span class="font-cinzel text-xs text-rose-dark uppercase tracking-widest font-semibold">Personal Correspondence</span>
+                        <button type="button" onclick="resealLetter()" class="text-[11px] font-sans uppercase tracking-wider text-ink/50 hover:text-rose-dark transition-colors">Re-seal ↺</button>
+                    </div>
+
+                    <!-- Letter Body -->
+                    <div class="font-hand text-xl sm:text-2xl text-ink leading-relaxed space-y-4" id="custom-letter-content">
+                        <!-- Dynamically rendered -->
+                    </div>
+
+                    <div class="pt-6 border-t border-blush text-center">
+                        <button onclick="triggerLoveConfetti()" class="px-5 py-2 rounded-full border border-rose text-rose-dark text-xs uppercase tracking-widest hover:bg-rose-50 transition-colors">
+                            Send A Loving Wish ✦
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ==================== SCENE 5.5: A JAR OF LITTLE REMINDERS & OPEN WHEN ==================== -->
+        <section id="reminders" class="py-24 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-xs uppercase tracking-widest text-rose-dark font-semibold">Sweet Little Keepsakes</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl text-wine mt-2 mb-3 font-semibold">A Jar of Little Reminders</h2>
+                <div class="w-16 h-0.5 bg-rose mx-auto mb-4"></div>
+                <p class="font-editorial text-lg text-ink/75 italic">
+                    Whenever you need a reminder of how loved you are, tap the glass jar to pull out a note written just for you.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <!-- Clickable Glass Love-Note Jar -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                    <div id="love-jar-container" onclick="pullLoveNote()" class="relative cursor-pointer group select-none p-6 rounded-3xl bg-white/75 border border-blush-deep/60 shadow-xl hover:shadow-2xl transition-all w-full max-w-xs text-center">
+                        <!-- Cork Lid + Glass Jar SVG -->
+                        <div class="relative mx-auto w-36 h-44 flex items-center justify-center">
+                            <svg id="love-jar-svg" viewBox="0 0 120 150" class="w-full h-full drop-shadow-md transition-transform group-hover:scale-105">
+                                <!-- Cork Lid -->
+                                <rect x="34" y="10" width="52" height="16" rx="5" fill="#C5A059" stroke="#8A6A2F" stroke-width="2"/>
+                                <!-- Jar Rim -->
+                                <rect x="28" y="24" width="64" height="10" rx="4" fill="#FAF7F2" stroke="#D9B5AC" stroke-width="2"/>
+                                <!-- Glass Body -->
+                                <path d="M30 34 C16 44 16 128 32 138 C44 144 76 144 88 138 C104 128 104 44 90 34 Z" fill="rgba(247, 231, 226, 0.45)" stroke="#D9B5AC" stroke-width="2.5"/>
+                                <!-- Folded Paper Notes Inside -->
+                                <rect x="34" y="96" width="24" height="14" rx="2" transform="rotate(-12 34 96)" fill="#FFFDF9" stroke="#E8C5BC" stroke-width="1.2"/>
+                                <rect x="58" y="92" width="26" height="14" rx="2" transform="rotate(14 58 92)" fill="#FDECE8" stroke="#E8C5BC" stroke-width="1.2"/>
+                                <rect x="44" y="76" width="26" height="14" rx="2" transform="rotate(-6 44 76)" fill="#FFF9E6" stroke="#E8C5BC" stroke-width="1.2"/>
+                                <rect x="38" y="112" width="24" height="14" rx="2" transform="rotate(8 38 112)" fill="#F7E7E2" stroke="#E8C5BC" stroke-width="1.2"/>
+                                <rect x="60" y="110" width="22" height="14" rx="2" transform="rotate(-15 60 110)" fill="#FFFDF9" stroke="#E8C5BC" stroke-width="1.2"/>
+                                <!-- Tiny Heart Tag -->
+                                <text x="60" y="64" text-anchor="middle" font-size="18" fill="#8A3B3B">♥</text>
+                                <!-- Glass Shine -->
+                                <path d="M34 48 C28 65 28 95 34 115" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                            <!-- Floating mini hearts spawn here -->
+                            <div id="jar-hearts-layer" class="absolute inset-0 pointer-events-none overflow-visible"></div>
+                        </div>
+
+                        <p class="font-cinzel text-xs uppercase tracking-widest text-wine font-semibold mt-2">Tap to Pull a Note</p>
+                        <p class="text-[11px] text-ink/60 mt-1">
+                            Notes read: <strong id="jar-read-count" class="text-rose-dark">0</strong> • <span id="jar-total-count">12</span> tucked inside
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Popped Note Display Card -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div id="jar-note-card" class="bg-[#FFFDF9] rounded-2xl p-7 sm:p-9 border-2 border-blush-deep/70 shadow-xl min-h-[190px] flex flex-col justify-between relative">
+                        <div class="flex justify-between items-center border-b border-blush pb-3 mb-4">
+                            <span class="font-cinzel text-[11px] uppercase tracking-widest text-rose-dark font-semibold">Reminder From My Heart</span>
+                            <span id="jar-note-number" class="text-[11px] font-mono text-ink/45">Note #—</span>
+                        </div>
+                        <p id="jar-note-text" class="font-hand text-2xl sm:text-3xl text-wine leading-relaxed text-center py-2">
+                            Tap the little glass jar to unfold your first sweet reminder ♡
+                        </p>
+                        <div class="text-right pt-3">
+                            <span class="font-reenie text-2xl text-rose-dark" id="jar-note-sign">— always yours</span>
+                        </div>
+                    </div>
+
+                    <!-- Cute "Open When..." Mini Envelopes Row -->
+                    <div class="space-y-3">
+                        <span class="block text-[11px] uppercase tracking-widest text-ink/60 font-semibold text-center lg:text-left">Or open a tiny envelope when…</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <button type="button" onclick="openComfortEnvelope('miss')" class="px-4 py-3 rounded-xl bg-white/85 hover:bg-blush/50 border border-blush-deep shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 text-xs font-medium text-wine active:scale-95">
+                                <span>💌</span>
+                                <span>You miss me</span>
+                            </button>
+                            <button type="button" onclick="openComfortEnvelope('longday')" class="px-4 py-3 rounded-xl bg-white/85 hover:bg-blush/50 border border-blush-deep shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 text-xs font-medium text-wine active:scale-95">
+                                <span>🌙</span>
+                                <span>You had a long day</span>
+                            </button>
+                            <button type="button" onclick="openComfortEnvelope('smile')" class="px-4 py-3 rounded-xl bg-white/85 hover:bg-blush/50 border border-blush-deep shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 text-xs font-medium text-wine active:scale-95">
+                                <span>☀️</span>
+                                <span>You want to smile</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCENE 6: CINEMATIC FINALE ==================== -->
+        <section id="finale" class="min-h-screen py-28 px-4 sm:px-6 bg-[#0E0C13] text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
+            <!-- Ambient glowing halo -->
+            <div class="absolute w-[600px] h-[600px] rounded-full bg-rose-900/20 blur-[130px] pointer-events-none"></div>
+
+            <div class="relative z-10 max-w-3xl mx-auto space-y-8">
+                <span class="text-xs uppercase tracking-[0.3em] text-amberGold font-semibold">The Grand Question of Tomorrow</span>
+                
+                <h2 class="font-cinzel text-4xl sm:text-6xl md:text-7xl font-semibold text-blush tracking-tight leading-tight">
+                    Will You Stay For <br>
+                    <span class="font-editorial italic font-normal text-rose text-5xl sm:text-7xl md:text-8xl">Every Tomorrow?</span>
+                </h2>
+
+                <p class="font-editorial text-blush/80 text-xl sm:text-2xl italic max-w-xl mx-auto">
+                    “Across every lifetime, in every alternate sky, my hand would still search for yours.”
+                </p>
+
+                <!-- Cinematic Choice Buttons -->
+                <div class="pt-8 flex flex-col sm:flex-row items-center justify-center gap-5">
+                    <button onclick="celebrateEternity('Always & In Every Lifetime')" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-rose to-rose-dark text-white font-cinzel text-sm uppercase tracking-widest shadow-lg shadow-rose-900/40 hover:scale-105 active:scale-95 transition-all">
+                        Always & Completely
+                    </button>
+                    <button onclick="celebrateEternity('Forever and More')" class="w-full sm:w-auto px-8 py-4 rounded-full border border-amberGold/50 text-amberGold hover:bg-amberGold hover:text-midnight font-cinzel text-sm uppercase tracking-widest hover:scale-105 active:scale-95 transition-all">
+                        Forever and Beyond
+                    </button>
+                </div>
+            </div>
+
+            <!-- Subtle Footer Note -->
+            <div class="mt-24 text-center text-stone-500 text-xs font-sans tracking-widest uppercase">
+                <p>Designed with infinite devotion for <span id="footer-her-name" class="text-stone-300">Maya</span></p>
+                <p class="mt-1 text-[10px] text-stone-600">Forever, Her — Digital Keepsake Edition</p>
+            </div>
+        </section>
+
+    </main>
+
+
+    <!-- ==================== FULLSCREEN GALLERY LIGHTBOX MODAL ==================== -->
+    <div id="lightbox-modal" class="fixed inset-0 z-[60] bg-black/90 backdrop-blur-md hidden flex items-center justify-center p-4" onclick="handleLightboxBackdrop(event)">
+        <button type="button" onclick="closeLightbox()" class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white text-xl flex items-center justify-center transition-colors" aria-label="Close">✕</button>
+
+        <!-- Prev Arrow -->
+        <button type="button" onclick="navigateLightbox(-1)" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white text-xl flex items-center justify-center transition-colors" aria-label="Previous photo">‹</button>
+
+        <!-- Center Content -->
+        <div class="max-w-4xl w-full flex flex-col items-center">
+            <div class="relative bg-white p-3 sm:p-4 pb-6 rounded-md shadow-2xl max-h-[82vh] flex flex-col items-center">
+                <img id="lightbox-img" src="" alt="Gallery memory" class="max-h-[65vh] w-auto object-contain rounded-sm">
+                <div class="w-full pt-4 px-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="text-center sm:text-left">
+                        <p id="lightbox-caption" class="font-hand text-2xl sm:text-3xl text-wine font-bold leading-tight"></p>
+    <!-- ==================== "OPEN WHEN..." COMFORT NOTE MODAL ==================== -->
+    <div id="open-when-modal" class="fixed inset-0 z-[64] bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeComfortEnvelope()">
+        <div class="relative max-w-md w-full bg-[#FFFDF9] rounded-3xl border-2 border-blush-deep p-7 sm:p-8 shadow-2xl text-center space-y-4 note-pop-in">
+            <button type="button" onclick="closeComfortEnvelope()" class="absolute top-4 right-4 text-ink/45 hover:text-wine text-lg">✕</button>
+            <span id="open-when-emoji" class="text-4xl block">💌</span>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-rose-dark font-semibold block">Open When…</span>
+            <h3 id="open-when-title" class="font-cinzel text-2xl text-wine font-semibold">You Miss Me</h3>
+            <p id="open-when-body" class="font-hand text-2xl text-ink/90 leading-relaxed py-2"></p>
+            <div class="pt-3">
+                <button type="button" onclick="closeComfortEnvelope(); triggerLoveConfetti();" class="px-5 py-2.5 rounded-full bg-rose-dark hover:bg-wine text-white text-xs uppercase tracking-widest font-medium shadow transition-colors">
+                    Fold Back &amp; Keep Close ♡
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== GLASSMORPHISM FINALE CELEBRATION MODAL ==================== -->
+    <div id="celebration-modal" class="fixed inset-0 z-[65] bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeCelebrationModal()">
+        <div class="relative max-w-md w-full rounded-3xl bg-white/10 backdrop-blur-xl border border-amberGold/40 p-8 sm:p-10 text-center text-white shadow-2xl overflow-hidden">
+            <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-48 bg-rose/30 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 space-y-4">
+                <div class="text-5xl animate-bounce">💍</div>
+                <span class="block text-[11px] uppercase tracking-[0.25em] text-amberGold font-semibold">Sealed in the Stars</span>
+                <h3 id="celebration-choice" class="font-cinzel text-2xl sm:text-3xl text-blush font-semibold">Always &amp; In Every Lifetime</h3>
+                <p class="font-editorial text-lg sm:text-xl italic text-white/85 leading-relaxed">
+                    Forever is not long enough, <span id="celebration-her-name" class="text-amberGold font-semibold">Maya</span>. Thank you for being my favorite story, my calm, and my happiest adventure.
+                </p>
+                <div class="pt-4 flex justify-center gap-3">
+                    <button type="button" onclick="triggerLoveConfetti()" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose to-rose-dark text-white text-xs uppercase tracking-widest font-medium hover:opacity-95 transition-all shadow-lg">
+                        More Confetti ✦
+                    </button>
+                    <button type="button" onclick="closeCelebrationModal()" class="px-5 py-2.5 rounded-full border border-white/30 text-white/90 hover:bg-white/10 text-xs uppercase tracking-widest font-medium transition-all">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==================== PERSONALIZATION MODAL ==================== -->
+    <div id="customizer-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-[#FAF7F2] rounded-2xl max-w-lg w-full p-6 sm:p-8 border border-blush shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <!-- Close Button -->
+            <button onclick="closeCustomizerModal()" class="absolute top-4 right-4 text-ink/50 hover:text-ink text-xl">✕</button>
+
+            <div class="text-center mb-6">
+                <h3 class="font-cinzel text-2xl text-wine font-semibold">Personalize This Love Story</h3>
+                <p class="text-xs text-ink/60 mt-1 font-sans">Instantly change the names, dates, and secret letter to make it yours.</p>
+            </div>
+
+            <form id="customizeForm" onsubmit="saveCustomization(event)" class="space-y-4 text-xs font-sans">
+                <div>
+                    <label class="block text-ink font-semibold mb-1 uppercase tracking-wider">Love Password (Entry Gate)</label>
+                    <input type="text" id="input-passcode" value="ALWAYS" class="w-full px-3 py-2 rounded-lg border border-blush-deep bg-white focus:outline-none focus:ring-1 focus:ring-rose-dark uppercase font-mono" required>
+                </div>
+
+                <div>
+                    <label class="block text-ink font-semibold mb-1 uppercase tracking-wider">Password Hint</label>
+                    <input type="text" id="input-passcode-hint" value="A single word that means forever & beyond…" class="w-full px-3 py-2 rounded-lg border border-blush-deep bg-white focus:outline-none focus:ring-1 focus:ring-rose-dark">
+                </div>
+
+                <div>
+                    <label class="block text-ink font-semibold mb-1 uppercase tracking-wider">Custom Letter Body</label>
+                    <textarea id="input-letter" rows="4" class="w-full px-3 py-2 rounded-lg border border-blush-deep bg-white focus:outline-none focus:ring-1 focus:ring-rose-dark font-hand text-base">If you are reading this, I hope it brings a quiet smile to your face. In a world that moves relentlessly fast, you are the single constant where my mind finds sanctuary.
+
+Thank you for your warmth, your sharp wit, the quiet comfort of your hand in mine, and the gentle grace you carry into every room. I love the person you are, and I love the future that only exists because you are in it.
+
+Whatever tomorrow looks like, my answer has always been you.</textarea>
+                </div>
+
+                <div>
+                    <label class="block text-ink font-semibold mb-1 uppercase tracking-wider">Add a Custom Note to the Love Jar (Optional)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="input-new-jar-note" placeholder="Write a sweet reminder to tuck inside..." class="flex-1 px-3 py-2 rounded-lg border border-blush-deep bg-white focus:outline-none focus:ring-1 focus:ring-rose-dark">
+                        <button type="button" onclick="addCustomJarNote()" class="px-3.5 py-2 rounded-lg bg-blush text-wine border border-blush-deep hover:bg-blush-deep/60 font-semibold uppercase tracking-wider transition-colors">Add</button>
+                    </div>
+                </div>
+
+                <div class="pt-3 flex gap-3">
+                    <button type="button" onclick="closeCustomizerModal()" class="w-1/2 py-2.5 rounded-lg border border-stone-300 text-ink/70 hover:bg-stone-100 transition-colors font-medium uppercase tracking-wider">Cancel</button>
+                    <button type="submit" class="w-1/2 py-2.5 rounded-lg bg-rose-dark hover:bg-wine text-white transition-colors font-medium uppercase tracking-wider shadow">Save Story</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        /* ================= Story State & Persistence ================= */
+        const DEFAULT_JAR_NOTES = [
+            "You have the kindest laugh — it makes every room feel instantly warmer.",
+            "I still catch myself smiling randomly just thinking about you.",
+            "Thank you for being my favorite person to tell even the tiniest updates to.",
+            "You are stronger, gentler, and more wonderful than you ever give yourself credit for.",
+            "My favorite part of any day is still hearing your voice.",
+            "You turn ordinary errands into memories I never want to forget.",
+            "I love the way your eyes light up when you talk about things you love.",
+            "No matter how busy life gets, my heart always runs straight back to you.",
+            "You deserve slow mornings, warm coffee, and every good thing in the world.",
+            "Thank you for choosing me — I would choose you in every single lifetime.",
+            "Just a reminder: you are deeply, endlessly, and effortlessly loved.",
+            "Here is your sign to smile right now, because you look cutest when you do."
+        ];
+
+        const COMFORT_ENVELOPES = {
+            miss: {
+                emoji: "💌",
+                title: "You Miss Me",
+                body: "Close your eyes for three seconds and imagine my arms wrapped tightly around you. Distance is only temporary — my heart is right there beside yours, counting down the moments until I see your smile again."
+            },
+            longday: {
+                emoji: "🌙",
+                title: "You Had a Long Day",
+                body: "You did enough today. Take a deep breath, drop your shoulders, and drink some water. I am so proud of you, and I wish I could hand you your favorite snack and let you rest right on my shoulder tonight."
+            },
+            smile: {
+                emoji: "☀️",
+                title: "You Want to Smile",
+                body: "Reminder: somewhere out there, I am probably bragging about how lucky I am to have you. Also, you are legally required to smile right now — happy birthday to my favorite human ever!"
+            }
+        };
+
+        const storyState = {
+            herName: "Maya",
+            yourName: "Alex",
+            sparkDate: "2021-10-14T00:00:00",
+            passcode: "ALWAYS",
+            passcodeHint: "A single word that means forever & beyond…",
+            voiceNoteName: null,
+            jarNotes: [...DEFAULT_JAR_NOTES],
+            letter: `If you are reading this, I hope it brings a quiet smile to your face. In a world that moves relentlessly fast, you are the single constant where my mind finds sanctuary.
+
+Thank you for your warmth, your sharp wit, the quiet comfort of your hand in mine, and the gentle grace you carry into every room. I love the person you are, and I love the future that only exists because you are in it.
+
+Whatever tomorrow looks like, my answer has always been you.`
+        };
+
+        const DEFAULT_GALLERY_PHOTOS = [
+            {
+                id: 'default-1',
+                src: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80',
+                caption: 'Golden hour shadows & your smile',
+                date: 'August 12, 2024',
+                isDefault: true
+            },
+            {
+                id: 'default-2',
+                src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80',
+                caption: 'Every celebration feels brighter with you',
+                date: 'December 20, 2024',
+                isDefault: true
+            },
+            {
+                id: 'default-3',
+                src: 'https://images.unsplash.com/photo-1474552226712-ac0f0961a954?auto=format&fit=crop&w=800&q=80',
+                caption: 'Walking nowhere, talking about everything',
+                date: 'March 05, 2025',
+                isDefault: true
+            },
+            {
+                id: 'default-4',
+                src: 'https://images.unsplash.com/photo-1494774157365-9e04c6720e47?auto=format&fit=crop&w=800&q=80',
+                caption: 'My favorite place is right beside you',
+                date: 'October 14, 2025',
+                isDefault: true
+            }
+        ];
+
+        let galleryPhotos = [...DEFAULT_GALLERY_PHOTOS];
+        let currentLightboxIndex = -1;
+
+        function loadSavedData() {
+            try {
+                const saved = localStorage.getItem('forever_her_data');
+                if (saved) {
+                    Object.assign(storyState, JSON.parse(saved));
+                }
+            } catch (e) {}
+
+            try {
+                const savedGallery = localStorage.getItem('forever_her_gallery');
+                if (savedGallery) {
+                    const parsed = JSON.parse(savedGallery);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        galleryPhotos = parsed;
+                    }
+                }
+            } catch (e) {}
+
+            applyStateToDOM();
+            renderGallery();
+            initEntryGate();
+            updateJarCounts();
+        }
+
+        function persistStoryState() {
+            try {
+                localStorage.setItem('forever_her_data', JSON.stringify(storyState));
+            } catch (e) {}
+        }
+
+        function applyStateToDOM() {
+            document.getElementById('nav-her-name').innerText = storyState.herName;
+            document.getElementById('hero-her-name').innerText = storyState.herName;
+            document.getElementById('tape-her-name').innerText = storyState.herName;
+            document.getElementById('footer-her-name').innerText = storyState.herName;
+            document.getElementById('celebration-her-name').innerText = storyState.herName;
+            document.getElementById('revealed-passcode').innerText = storyState.passcode.toUpperCase();
+            const initials = (storyState.herName[0] || 'M') + "+" + (storyState.yourName[0] || 'A');
+            document.getElementById('wax-initials').innerText = initials;
+            const gateInitials = document.getElementById('gate-initials');
+            if (gateInitials) gateInitials.innerText = initials;
+            const gateHint = document.getElementById('entry-gate-hint');
+            if (gateHint) gateHint.innerText = storyState.passcodeHint || "A single word that means forever & beyond…";
+
+            const d = new Date(storyState.sparkDate);
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('anniversary-label').innerText = `Since our first spark on ${d.toLocaleDateString(undefined, options)}`;
+
+            const letterFormatted = storyState.letter.replace(/\n/g, '<br>');
+            document.getElementById('custom-letter-content').innerHTML = `
+                <p>Dearest <span class="font-bold text-wine">${storyState.herName}</span>,</p>
+                <p class="leading-relaxed">${letterFormatted}</p>
+                <p class="pt-4 text-right">Forever yours,<br><span class="font-bold text-wine">${storyState.yourName}</span> ♡</p>
+            `;
+
+            document.getElementById('input-her-name').value = storyState.herName;
+            document.getElementById('input-your-name').value = storyState.yourName;
+            document.getElementById('input-passcode').value = storyState.passcode;
+            const hintInput = document.getElementById('input-passcode-hint');
+            if (hintInput) hintInput.value = storyState.passcodeHint || '';
+            document.getElementById('input-letter').value = storyState.letter;
+            document.getElementById('input-spark-date').value = storyState.sparkDate.split('T')[0];
+            updateJarCounts();
+        }
+
+
+        /* ================= Toast Notification Helper ================= */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'
+                ? 'bg-rose-900/95 border-rose-400/50 text-rose-50'
+                : 'bg-wine/95 border-amberGold/50 text-parchment';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs font-sans flex items-center gap-2 transition-all duration-300 toast-leave ${bgClass}`;
+            toast.innerHTML = `<span class="text-sm">${type === 'error' ? '⚠️' : '✦'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('toast-leave');
+                toast.classList.add('toast-enter');
+            });
+
+            setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-leave');
+                setTimeout(() => toast.remove(), 350);
+            }, 3400);
+        }
+
+
+        /* ================= Days Together Real-Time Counter ================= */
+        function updateCounter() {
+            const start = new Date(storyState.sparkDate).getTime();
+            const now = new Date().getTime();
+            const diff = Math.max(0, now - start);
+
+            document.getElementById('daysCount').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('hoursCount').innerText = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            document.getElementById('minsCount').innerText = Math.floor((diff / (1000 * 60)) % 60);
+            document.getElementById('secsCount').innerText = Math.floor((diff / 1000) % 60);
+        }
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+
+        /* ================= Scrapbook Flip Interaction ================= */
+        function toggleFlip(el) {
+            el.classList.toggle('flipped');
+        }
+
+
+        /* ================= Dedicated "Our Gallery" Logic ================= */
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const badge = document.getElementById('gallery-count-badge');
+            grid.innerHTML = '';
+
+            badge.innerText = `${galleryPhotos.length} ${galleryPhotos.length === 1 ? 'Memory' : 'Memories'}`;
+
+            galleryPhotos.forEach((photo, index) => {
+                const rotation = (index % 4 === 0) ? '-rotate-2' : (index % 4 === 1) ? 'rotate-1' : (index % 4 === 2) ? 'rotate-2' : '-rotate-1';
+                const card = document.createElement('div');
+                card.className = `polaroid p-3 pb-5 flex flex-col cursor-pointer relative group gallery-card-enter ${rotation}`;
+                card.onclick = () => openLightbox(index);
+
+                card.innerHTML = `
+                    <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 w-20 h-5 washi-tape rotate-1 rounded-sm z-10"></div>
+                    <div class="w-full aspect-[4/5] overflow-hidden bg-parchment-dark rounded-sm mb-3 relative">
+                        <img src="${photo.src}" alt="${escapeHtml(photo.caption)}" onerror="this.src='https://placehold.co/600x750/F7E7E2/8A3B3B?text=Our+Memory'" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-wine/0 group-hover:bg-wine/20 transition-colors flex items-center justify-center">
+                            <span class="opacity-0 group-hover:opacity-100 transition-opacity px-3 py-1 rounded-full bg-white/90 text-wine text-[10px] uppercase tracking-widest font-semibold shadow">View</span>
+                        </div>
+                    </div>
+                    <div class="text-center px-1 mt-auto">
+                        <p class="font-hand text-xl text-wine font-bold leading-snug line-clamp-2">${escapeHtml(photo.caption)}</p>
+                        ${photo.date ? `<p class="text-[10px] font-sans uppercase tracking-wider text-ink/50 mt-1">${escapeHtml(photo.date)}</p>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function compressImageToDataUrl(file, maxWidth = 1000, quality = 0.78) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Could not read file'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Invalid image'));
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleGalleryUpload(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            const captionInput = document.getElementById('gallery-caption-input').value.trim();
+            const dateInput = document.getElementById('gallery-date-input').value;
+            let formattedDate = '';
+            if (dateInput) {
+                const d = new Date(`${dateInput}T00:00:00`);
+                formattedDate = d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+            } else {
+                formattedDate = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+            }
+
+            let addedCount = 0;
+            for (const file of files) {
+                try {
+                    const dataUrl = await compressImageToDataUrl(file);
+                    galleryPhotos.unshift({
+                        id: 'user-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                        src: dataUrl,
+                        caption: captionInput || 'A moment worth keeping forever',
+                        date: formattedDate,
+                        isDefault: false
+                    });
+                    addedCount++;
+                } catch (err) {
+                    showToast(`Skipped "${file.name}" (could not process image).`, 'error');
+                }
+            }
+
+            try {
+                localStorage.setItem('forever_her_gallery', JSON.stringify(galleryPhotos));
+            } catch (e) {
+                showToast('Storage almost full — photos added for this session only.', 'error');
+            }
+
+            renderGallery();
+            event.target.value = '';
+            document.getElementById('gallery-caption-input').value = '';
+
+            if (addedCount > 0) {
+                showToast(`${addedCount} ${addedCount === 1 ? 'photo' : 'photos'} added to Our Gallery! ♡`);
+            }
+        }
+
+        function openLightbox(index) {
+            if (index < 0 || index >= galleryPhotos.length) return;
+            currentLightboxIndex = index;
+            updateLightboxContent();
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+            currentLightboxIndex = -1;
+        }
+
+        function handleLightboxBackdrop(e) {
+            if (e.target.id === 'lightbox-modal') closeLightbox();
+        }
+
+        function updateLightboxContent() {
+            const photo = galleryPhotos[currentLightboxIndex];
+            if (!photo) return;
+            document.getElementById('lightbox-img').src = photo.src;
+            document.getElementById('lightbox-caption').innerText = photo.caption || 'Our Memory';
+            document.getElementById('lightbox-date').innerText = photo.date || '';
+            document.getElementById('lightbox-index').innerText = `${currentLightboxIndex + 1} / ${galleryPhotos.length}`;
+        }
+
+        function navigateLightbox(delta) {
+            if (!galleryPhotos.length) return;
+            currentLightboxIndex = (currentLightboxIndex + delta + galleryPhotos.length) % galleryPhotos.length;
+            updateLightboxContent();
+        }
+
+        function deleteCurrentLightboxPhoto() {
+            if (currentLightboxIndex < 0) return;
+            galleryPhotos.splice(currentLightboxIndex, 1);
+            try {
+                localStorage.setItem('forever_her_gallery', JSON.stringify(galleryPhotos));
+            } catch (e) {}
+            renderGallery();
+            showToast('Photo removed from gallery.');
+            if (galleryPhotos.length === 0) {
+                closeLightbox();
+            } else {
+                currentLightboxIndex = Math.min(currentLightboxIndex, galleryPhotos.length - 1);
+                updateLightboxContent();
+            }
+        }
+
+        // Keyboard support for Lightbox
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('lightbox-modal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') navigateLightbox(1);
+                if (e.key === 'ArrowLeft') navigateLightbox(-1);
+            }
+        });
+
+
+        /* ================= Mini-Game: Catch Starlight ================= */
+        let starsCollected = 0;
+        const totalStars = 5;
+        const arena = document.getElementById('star-canvas-container');
+        let starInterval = null;
+        const starWords = ["Laughter", "Trust", "Sanctuary", "Patience", "Forever"];
+
+        function startStarSpawning() {
+            if (starInterval) clearInterval(starInterval);
+            arena.querySelectorAll('.starlight-item').forEach(el => el.remove());
+            starsCollected = 0;
+            document.getElementById('star-score').innerText = starsCollected;
+            document.getElementById('game-reward').classList.add('hidden');
+            starInterval = setInterval(spawnStar, 1200);
+            spawnStar();
+        }
+
+        function spawnStar() {
+            if (starsCollected >= totalStars) return;
+            const star = document.createElement('div');
+            star.className = 'starlight-item absolute cursor-pointer select-none transition-transform active:scale-125';
+            const randomX = Math.floor(Math.random() * Math.max(10, arena.clientWidth - 95));
+            const randomY = Math.floor(Math.random() * Math.max(10, arena.clientHeight - 60));
+            const word = starWords[starsCollected % starWords.length];
+            star.style.left = `${randomX}px`;
+            star.style.top = `${randomY}px`;
+            star.innerHTML = `
+                <div class="px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-200 to-rose-200 text-stone-900 text-xs font-hand font-bold shadow-[0_0_15px_rgba(255,220,150,0.8)] border border-white flex items-center gap-1 animate-pulse">
+                    <span>✦</span>
+                    <span>${word}</span>
+                </div>
+            `;
+            star.onclick = () => collectStar(star);
+            arena.appendChild(star);
+            setTimeout(() => {
+                if (star.parentNode) {
+                    star.style.opacity = '0';
+                    star.style.transition = 'opacity 0.5s';
+                    setTimeout(() => star.remove(), 500);
+                }
+            }, 3800);
+        }
+
+        function collectStar(starEl) {
+            starsCollected++;
+            document.getElementById('star-score').innerText = starsCollected;
+            const rect = starEl.getBoundingClientRect();
+            confetti({
+                particleCount: 15,
+                spread: 40,
+                origin: { x: (rect.left + rect.width / 2) / window.innerWidth, y: (rect.top + rect.height / 2) / window.innerHeight },
+                colors: ['#FFE5A3', '#F2B5D4', '#FFFFFF']
+            });
+            starEl.remove();
+            if (starsCollected >= totalStars) {
+                clearInterval(starInterval);
+                setTimeout(() => {
+                    document.getElementById('game-reward').classList.remove('hidden');
+                    confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+                }, 400);
+            }
+        }
+
+        function resetGame() { startStarSpawning(); }
+        function autoFillKey() { document.getElementById('vault-passcode').value = storyState.passcode; }
+        startStarSpawning();
+
+
+        /* ================= Cassette Deck: Voice Upload, Live Record & Synth ================= */
+        const voiceAudio = document.getElementById('voice-audio-player');
+        let voiceObjectUrl = null;
+        let hasVoiceLoaded = false;
+
+        // Track index: -1 = Track 00 (Voice Note), 0..2 = Ambient Synth Tracks
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+
+        // Web Audio API Synth
+        let audioCtx = null;
+        let melodyInterval = null;
+        const synthNotes = [
+            [261.63, 293.66, 329.63, 392.00, 440.00, 523.25], // Track 01
+            [220.00, 261.63, 329.63, 392.00, 440.00, 493.88], // Track 02
+            [293.66, 329.63, 369.99, 440.00, 493.88, 587.33]  // Track 03
+        ];
+        const synthNames = [
+            "Track 01 — Golden Hour Reverie",
+            "Track 02 — Midnight on the Promenade",
+            "Track 03 — To All Your Tomorrows"
+        ];
+        let masterVolume = 0.85;
+        voiceAudio.volume = masterVolume;
+
+        function formatTime(secs) {
+            if (!isFinite(secs) || isNaN(secs)) return '0:00';
+            const m = Math.floor(secs / 60);
+            const s = Math.floor(secs % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function playSoftTone(freq, duration = 1.8) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                const peak = Math.max(0.001, 0.08 * masterVolume);
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(peak, audioCtx.currentTime + 0.3);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function startAmbientMelody() {
+            if (melodyInterval) clearInterval(melodyInterval);
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            let step = 0;
+            const palette = synthNotes[currentTrackIndex] || synthNotes[0];
+            melodyInterval = setInterval(() => {
+                if (!isPlaying || currentTrackIndex < 0) return;
+                const pattern = [0, 2, 4, 1, 3, 5, 2, 4];
+                playSoftTone(palette[pattern[step % pattern.length]], 2.2);
+                step++;
+            }, 850);
+        }
+
+        function stopAmbientMelody() {
+            if (melodyInterval) {
+                clearInterval(melodyInterval);
+                melodyInterval = null;
+            }
+        }
+
+        function updateCassetteUI() {
+            const icon = document.getElementById('soundIcon');
+            const label = document.getElementById('soundLabel');
+            const mainPlayBtn = document.getElementById('mainPlayBtn');
+            const spoolL = document.getElementById('spool-left');
+            const spoolR = document.getElementById('spool-right');
+            const ticker = document.getElementById('now-playing-ticker');
+            const seekWrapper = document.getElementById('voice-progress-wrapper');
+            const seekSlider = document.getElementById('seek-slider');
+            const modeBadge = document.getElementById('track-mode-badge');
+
+            if (isPlaying) {
+                icon.innerText = "⏸";
+                label.innerText = currentTrackIndex === -1 ? "Voice: On" : "Music: On";
+                mainPlayBtn.innerText = "⏸";
+                spoolL.classList.add('spool-spinning');
+                spoolR.classList.add('spool-spinning');
+                ticker.innerText = currentTrackIndex === -1
+                    ? `Track 00 — ${storyState.voiceNoteName || 'A Voice Note For You'}`
+                    : synthNames[currentTrackIndex];
+            } else {
+                icon.innerText = "♫";
+                label.innerText = "Music: Off";
+                mainPlayBtn.innerText = "▶";
+                spoolL.classList.remove('spool-spinning');
+                spoolR.classList.remove('spool-spinning');
+                ticker.innerText = "Mixtape Paused";
+            }
+
+            if (currentTrackIndex === -1 && hasVoiceLoaded) {
+                seekWrapper.classList.remove('opacity-60');
+                seekSlider.disabled = false;
+                modeBadge.innerText = 'Personal Voice Note';
+            } else {
+                seekWrapper.classList.add('opacity-60');
+                seekSlider.disabled = true;
+                modeBadge.innerText = 'Ambient Synth';
+            }
+
+            // Highlight active row
+            ['00', '0', '1', '2'].forEach((id) => {
+                const el = document.getElementById(`track-row-${id}`);
+                if (!el) return;
+                el.classList.remove('ring-2', 'ring-amberGold');
+            });
+            const activeRowId = currentTrackIndex === -1 ? '00' : String(currentTrackIndex);
+            const activeRow = document.getElementById(`track-row-${activeRowId}`);
+            if (activeRow) activeRow.classList.add('ring-2', 'ring-amberGold');
+        }
+
+        function toggleGlobalPlayPause() {
+            if (currentTrackIndex === -1 && hasVoiceLoaded) {
+                if (voiceAudio.paused) {
+                    stopAmbientMelody();
+                    voiceAudio.play().then(() => {
+                        isPlaying = true;
+                        updateCassetteUI();
+                    }).catch(() => showToast('Tap again to start voice playback.', 'error'));
+                } else {
+                    voiceAudio.pause();
+                    isPlaying = false;
+                    updateCassetteUI();
+                }
+            } else {
+                if (currentTrackIndex === -1 && !hasVoiceLoaded) {
+                    showToast('Upload or record a voice note first, or enjoy Tracks 01–03.');
+                    currentTrackIndex = 0;
+                }
+                isPlaying = !isPlaying;
+                if (isPlaying) {
+                    voiceAudio.pause();
+                    startAmbientMelody();
+                } else {
+                    stopAmbientMelody();
+                }
+                updateCassetteUI();
+            }
+        }
+
+        function selectSong(index) {
+            if (index === -1 && !hasVoiceLoaded) {
+                showToast('Upload or record your voice above to unlock Track 00.');
+                return;
+            }
+            currentTrackIndex = index;
+            if (index === -1) {
+                stopAmbientMelody();
+                voiceAudio.currentTime = 0;
+                voiceAudio.play().then(() => {
+                    isPlaying = true;
+                    updateCassetteUI();
+                }).catch(() => showToast('Could not play audio file.', 'error'));
+            } else {
+                voiceAudio.pause();
+                isPlaying = true;
+                startAmbientMelody();
+                updateCassetteUI();
+            }
+        }
+
+        function prevSong() {
+            const order = hasVoiceLoaded ? [-1, 0, 1, 2] : [0, 1, 2];
+            const pos = order.indexOf(currentTrackIndex);
+            const prevIdx = order[(pos - 1 + order.length) % order.length];
+            selectSong(prevIdx);
+        }
+
+        function nextSong() {
+            const order = hasVoiceLoaded ? [-1, 0, 1, 2] : [0, 1, 2];
+            const pos = order.indexOf(currentTrackIndex);
+            const nextIdx = order[(pos + 1) % order.length];
+            selectSong(nextIdx);
+        }
+
+        function rewindTrack() {
+            if (currentTrackIndex === -1 && hasVoiceLoaded) {
+                voiceAudio.currentTime = 0;
+                document.getElementById('seek-slider').value = 0;
+                document.getElementById('current-time').innerText = '0:00';
+                showToast('Rewound to 0:00 ↺');
+            } else {
+                showToast('Mixtape rewound ↺');
+            }
+        }
+
+        function seekVoiceAudio(val) {
+            if (!hasVoiceLoaded || !isFinite(voiceAudio.duration)) return;
+            voiceAudio.currentTime = (parseFloat(val) / 100) * voiceAudio.duration;
+        }
+
+        function setAudioVolume(val) {
+            masterVolume = parseFloat(val);
+            voiceAudio.volume = masterVolume;
+        }
+
+        // Voice Audio Events
+        voiceAudio.addEventListener('loadedmetadata', () => {
+            const dur = formatTime(voiceAudio.duration);
+            document.getElementById('total-time').innerText = dur;
+            document.getElementById('voice-track-duration').innerText = dur;
+        });
+
+        voiceAudio.addEventListener('timeupdate', () => {
+            if (!isFinite(voiceAudio.duration) || voiceAudio.duration === 0) return;
+            const pct = (voiceAudio.currentTime / voiceAudio.duration) * 100;
+            document.getElementById('seek-slider').value = pct;
+            document.getElementById('current-time').innerText = formatTime(voiceAudio.currentTime);
+        });
+
+        voiceAudio.addEventListener('ended', () => {
+            isPlaying = false;
+            document.getElementById('seek-slider').value = 0;
+            document.getElementById('current-time').innerText = '0:00';
+            updateCassetteUI();
+        });
+
+        function loadVoiceBlob(blob, labelName) {
+            if (voiceObjectUrl) URL.revokeObjectURL(voiceObjectUrl);
+            voiceObjectUrl = URL.createObjectURL(blob);
+            voiceAudio.src = voiceObjectUrl;
+            voiceAudio.load();
+            hasVoiceLoaded = true;
+            storyState.voiceNoteName = labelName;
+            persistStoryState();
+
+            document.getElementById('voice-track-subtitle').innerText = `Loaded: ${labelName}`;
+            document.getElementById('voice-status-bar').innerHTML = `✅ <span class="text-blush font-semibold">${escapeHtml(labelName)}</span> is loaded on <strong class="text-amberGold">Track 00</strong>. Ready to play!`;
+            currentTrackIndex = -1;
+            stopAmbientMelody();
+            isPlaying = false;
+            updateCassetteUI();
+            showToast('Voice note loaded into the cassette tape! 🎙');
+        }
+
+        function handleVoiceUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            loadVoiceBlob(file, file.name);
+            event.target.value = '';
+        }
+
+        /* ================= Fullscreen Entry "Love Password" Gate ================= */
+        function initEntryGate() {
+            const gate = document.getElementById('entry-gate-overlay');
+            if (!gate) return;
+            const isUnlocked = sessionStorage.getItem('forever_her_unlocked') === 'true';
+            if (isUnlocked) {
+                gate.classList.add('hidden');
+            } else {
+                gate.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function submitEntryPassword(event) {
+            event.preventDefault();
+            const input = document.getElementById('entry-password-input');
+            const err = document.getElementById('entry-gate-error');
+            const card = document.getElementById('entry-gate-card');
+            const entered = (input.value || '').trim().toUpperCase();
+            const expected = (storyState.passcode || 'ALWAYS').trim().toUpperCase();
+
+            if (entered === expected) {
+                err.classList.add('hidden');
+                sessionStorage.setItem('forever_her_unlocked', 'true');
+                confetti({
+                    particleCount: 85,
+                    spread: 80,
+                    origin: { y: 0.55 },
+                    colors: ['#C5A059', '#C97D76', '#F7E7E2', '#FFFFFF']
+                });
+                const gate = document.getElementById('entry-gate-overlay');
+                gate.classList.add('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = '';
+                setTimeout(() => {
+                    gate.classList.add('hidden');
+                    input.value = '';
+                }, 650);
+                showToast(`Welcome inside, ${storyState.herName} ♡`);
+            } else {
+                err.classList.remove('hidden');
+                card.classList.remove('animate-gate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-gate-shake');
+                input.focus();
+            }
+        }
+
+        function toggleGateHint() {
+            document.getElementById('entry-gate-hint').classList.toggle('hidden');
+        }
+
+        function lockEntryGate() {
+            sessionStorage.removeItem('forever_her_unlocked');
+            const gate = document.getElementById('entry-gate-overlay');
+            gate.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('entry-gate-error').classList.add('hidden');
+            document.getElementById('entry-password-input').focus();
+        }
+
+
+        /* ================= Wax Seal Vault Mechanism (Password Removed) ================= */
+        function breakWaxSeal() {
+            const trigger = document.getElementById('wax-seal-trigger');
+            if (!trigger) return;
+            trigger.classList.add('wax-seal-breaking');
+            confetti({
+                particleCount: 55,
+                spread: 65,
+                origin: { y: 0.65 },
+                colors: ['#8A3B3B', '#C97D76', '#C5A059', '#FDFBF7']
+            });
+            setTimeout(() => {
+                document.getElementById('vault-locked-view').classList.add('hidden');
+                const unlocked = document.getElementById('vault-unlocked-view');
+                unlocked.classList.remove('hidden');
+                unlocked.classList.add('note-pop-in');
+                trigger.classList.remove('wax-seal-breaking');
+            }, 520);
+        }
+
+        function resealLetter() {
+            document.getElementById('vault-unlocked-view').classList.add('hidden');
+            document.getElementById('vault-locked-view').classList.remove('hidden');
+        }
+
+        function autoFillKey() {
+            // Vault no longer requires a passcode — smoothly scroll to break the seal
+        }
+
+        function triggerLoveConfetti() {
+            confetti({
+                particleCount: 90,
+                spread: 100,
+                origin: { y: 0.6 },
+                colors: ['#E8A598', '#8A3B3B', '#FDFBF7', '#D4AF37']
+            });
+        }
+
+        /* ================= Jar of Little Reminders & Open When ================= */
+        let jarReadCount = 0;
+        let lastJarIndex = -1;
+
+        function updateJarCounts() {
+            const totalEl = document.getElementById('jar-total-count');
+            const readEl = document.getElementById('jar-read-count');
+            if (totalEl) totalEl.innerText = (storyState.jarNotes || DEFAULT_JAR_NOTES).length;
+            if (readEl) readEl.innerText = jarReadCount;
+        }
+
+        function spawnJarHearts() {
+            const layer = document.getElementById('jar-hearts-layer');
+            if (!layer) return;
+            const hearts = ['♡', '♥', '✦'];
+            for (let i = 0; i < 4; i++) {
+                const h = document.createElement('span');
+                h.className = 'floating-mini-heart text-rose-dark text-lg';
+                h.innerText = hearts[i % hearts.length];
+                h.style.left = `${30 + Math.random() * 40}%`;
+                h.style.top = `${25 + Math.random() * 20}%`;
+                h.style.animationDelay = `${i * 0.08}s`;
+                layer.appendChild(h);
+                setTimeout(() => h.remove(), 1200);
+            }
+        }
+
+        function pullLoveNote() {
+            const notes = (storyState.jarNotes && storyState.jarNotes.length)
+                ? storyState.jarNotes
+                : DEFAULT_JAR_NOTES;
+            let idx = Math.floor(Math.random() * notes.length);
+            if (notes.length > 1 && idx === lastJarIndex) {
+                idx = (idx + 1) % notes.length;
+            }
+            lastJarIndex = idx;
+            jarReadCount++;
+
+            const jarSvg = document.getElementById('love-jar-svg');
+            if (jarSvg) {
+                jarSvg.classList.remove('jar-wiggle');
+                void jarSvg.offsetWidth;
+                jarSvg.classList.add('jar-wiggle');
+            }
+            spawnJarHearts();
+
+            const card = document.getElementById('jar-note-card');
+            card.classList.remove('note-pop-in');
+            void card.offsetWidth;
+            card.classList.add('note-pop-in');
+
+            document.getElementById('jar-note-text').innerText = `“${notes[idx]}”`;
+            document.getElementById('jar-note-number').innerText = `Note #${idx + 1} of ${notes.length}`;
+            document.getElementById('jar-note-sign').innerText = `— forever, ${storyState.yourName}`;
+            updateJarCounts();
+        }
+
+        function addCustomJarNote() {
+            const input = document.getElementById('input-new-jar-note');
+            const text = (input.value || '').trim();
+            if (!text) return;
+            if (!Array.isArray(storyState.jarNotes)) storyState.jarNotes = [...DEFAULT_JAR_NOTES];
+            storyState.jarNotes.push(text);
+            persistStoryState();
+            updateJarCounts();
+            input.value = '';
+            showToast('Sweet reminder tucked into the jar! ♡');
+        }
+
+        function openComfortEnvelope(key) {
+            const data = COMFORT_ENVELOPES[key];
+            if (!data) return;
+            document.getElementById('open-when-emoji').innerText = data.emoji;
+            document.getElementById('open-when-title').innerText = data.title;
+            document.getElementById('open-when-body').innerText = data.body;
+            document.getElementById('open-when-modal').classList.remove('hidden');
+        }
+
+        function closeComfortEnvelope() {
+            document.getElementById('open-when-modal').classList.add('hidden');
+        }
+
+
+        /* ================= Cinematic Finale Glassmorphism Modal ================= */
+        function celebrateEternity(choiceText) {
+            const duration = 3.5 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#C5A059', '#C97D76', '#FFFFFF']
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#C5A059', '#C97D76', '#FFFFFF']
+                });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+
+            document.getElementById('celebration-choice').innerText = choiceText;
+            document.getElementById('celebration-her-name').innerText = storyState.herName;
+            setTimeout(() => {
+                document.getElementById('celebration-modal').classList.remove('hidden');
+            }, 450);
+        }
+
+        function closeCelebrationModal() {
+            document.getElementById('celebration-modal').classList.add('hidden');
+        }
+
+
+        /* ================= Modal Customizer Handler ================= */
+        function openCustomizerModal() {
+            document.getElementById('customizer-modal').classList.remove('hidden');
+        }
+        function closeCustomizerModal() {
+            document.getElementById('customizer-modal').classList.add('hidden');
+        }
+        function saveCustomization(e) {
+            e.preventDefault();
+            storyState.herName = document.getElementById('input-her-name').value.trim() || "Maya";
+            storyState.yourName = document.getElementById('input-your-name').value.trim() || "Alex";
+            storyState.passcode = document.getElementById('input-passcode').value.trim() || "ALWAYS";
+            const hintInput = document.getElementById('input-passcode-hint');
+            if (hintInput) storyState.passcodeHint = hintInput.value.trim() || "A single word that means forever & beyond…";
+            storyState.letter = document.getElementById('input-letter').value.trim();
+            const rawDate = document.getElementById('input-spark-date').value;
+            if (rawDate) storyState.sparkDate = `${rawDate}T00:00:00`;
+
+            persistStoryState();
+            applyStateToDOM();
+            updateCounter();
+            closeCustomizerModal();
+            confetti({ particleCount: 40, spread: 50, origin: { y: 0.5 } });
+            showToast('Story personalized & saved! ♡');
+        }
+
+
+        /* ================= Falling Petals Canvas Background ================= */
+        const canvas = document.getElementById('petal-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        const petals = [];
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Petal {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * -height;
+                this.size = Math.random() * 8 + 6;
+                this.speedY = Math.random() * 0.8 + 0.4;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.02;
+                this.opacity = Math.random() * 0.35 + 0.15;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += Math.sin(this.y * 0.005) + this.speedX;
+                this.rotation += this.rotSpeed;
+                if (this.y > height + 20) this.reset();
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(this.size / 2, -this.size / 2, this.size, 0, 0, this.size * 1.3);
+                ctx.bezierCurveTo(-this.size, 0, -this.size / 2, -this.size / 2, 0, 0);
+                ctx.fillStyle = `rgba(224, 168, 160, ${this.opacity})`;
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < 28; i++) {
+            const p = new Petal();
+            p.y = Math.random() * height;
+            petals.push(p);
+        }
+
+        function animatePetals() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < petals.length; i++) {
+                petals[i].update();
+                petals[i].draw();
+            }
+            requestAnimationFrame(animatePetals);
+        }
+        animatePetals();
+
+        // Boot-up Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedData();
+            updateCassetteUI();
+        });
+    </script>
+</body>
+</html>
